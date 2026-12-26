@@ -1,0 +1,45 @@
+# AskBridge Slack App Manifest Template
+# Replace `askbridge.example` with your deployed HTTPS server hostname before importing into https://api.slack.com/apps
+_metadata:
+  major_version: 2
+  minor_version: 1
+display_information:
+  name: AskBridge
+  description: Flat-rate 2-way Slack (Public, Private & Slack Connect) + Web Form to Linear Triage bridge.
+  background_color: "#4F46E5"
+  long_description: >-
+    AskBridge connects your Public channels, Private channels, Slack Connect customer channels,
+    and Embeddable Web Intake Forms directly to Linear Triage with loop-free 2-way comment and
+    status synchronization, internal note filtering, and SLA breach alerts — all at flat-rate
+    per-workspace pricing with unlimited seats.
+features:
+  bot_user:
+    display_name: AskBridge
+    always_online: true
+  slash_commands:
+    - command: /ask
+      url: https://askbridge.example/webhooks/slack/commands
+      description: Create a structured Linear Triage issue from any Slack channel
+      usage_hint: "[urgent|high|bug] Describe the request or bug"
+      should_escape: false
+oauth_config:
+  redirect_urls:
+    - https://askbridge.example/oauth/slack/callback
+  scopes:
+    bot:
+      - commands
+      - reactions:read
+      - channels:history
+      - groups:history
+      - chat:write
+      - users:read
+settings:
+  event_subscriptions:
+    request_url: https://askbridge.example/webhooks/slack/events
+    bot_events:
+      - reaction_added
+      - message.channels
+      - message.groups
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

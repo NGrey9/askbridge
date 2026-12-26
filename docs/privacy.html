@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — AskBridge (VeriStack Studio)</title>
+  <meta name="description" content="AskBridge Privacy Policy covering Slack Marketplace data minimization, internal note filtering, multi-tenant isolation, and GDPR/CCPA deletion rights.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">AB</span>
+        <span>
+          AskBridge
+          <span class="brand-sub">VeriStack Studio · Privacy Policy</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav">
+        Menu
+      </button>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="primary-nav">
+          <li><a href="./index.html">Overview</a></li>
+          <li><a href="./privacy.html">Privacy</a></li>
+          <li><a href="./terms.html">Terms</a></li>
+          <li><a href="./refund.html">Refund Policy</a></li>
+          <li><a href="https://github.com/NGrey9/askbridge" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <article class="legal-wrap">
+      <p><a href="./index.html">&larr; Back to AskBridge Documentation</a></p>
+      <h1>Privacy Policy</h1>
+      <p>
+        <strong>Effective Date:</strong> December 26, 2026 &middot;
+        <strong>Maintainer:</strong> Nguyen Thanh Nhan / VeriStack Studio (NGrey9)
+      </p>
+
+      <h2>1. Scope &amp; Zero-Tracking Documentation Site</h2>
+      <p>
+        This Privacy Policy applies to the AskBridge open-source software, Slack integration, Embeddable Web Intake
+        Form, and managed hosting offerings operated by VeriStack Studio. This static documentation site hosted on
+        GitHub Pages sets zero advertising cookies, embeds zero external CDNs, and runs zero third-party analytics
+        trackers. When you self-host AskBridge from the MIT repository, all data remains exclusively within your own
+        infrastructure.
+      </p>
+
+      <h2>2. Operational Data Processed by AskBridge</h2>
+      <p>
+        AskBridge processes only the minimum operational metadata required to synchronize support requests between your
+        Slack workspace, Embeddable Web Intake Forms, and your Linear workspace:
+      </p>
+      <ul>
+        <li>Slack workspace IDs, channel IDs, thread timestamps, display names, and messages explicitly routed to Linear via <code>/ask</code>, configured trigger emojis, or active synced threads.</li>
+        <li>Linear issue IDs, identifiers, state transitions, public comment bodies, and assignee names.</li>
+        <li>Web Intake Form requester name, work email, issue title, priority/category, and description voluntarily submitted by requesters.</li>
+      </ul>
+
+      <h2>3. Internal Notes &amp; Least-Privilege Access</h2>
+      <p>
+        AskBridge never reads Slack channels where the bot has not been explicitly invited and requests only the six
+        bot scopes declared in <code>slack-app-manifest.yaml</code>. By default, AskBridge filters Linear comments
+        marked internal or private (<code>[internal]</code>, <code>[private]</code>, <code>/internal</code>, or
+        private visibility flags) so internal engineering discussions are not forwarded to customer-facing Slack threads.
+      </p>
+
+      <h2>4. Security Controls &amp; Multi-Tenant Isolation</h2>
+      <ul>
+        <li>Incoming Slack, Linear, and optional billing webhooks are verified using constant-time HMAC-SHA256 signatures with strict 5-minute replay windows.</li>
+        <li>Every SQLite database query is partitioned by <code>workspace_id</code> with cryptographically hashed API credentials.</li>
+        <li>Outbound requests restrict hosts strictly to <code>slack.com</code> and <code>api.linear.app</code> with IP/NAT64 SSRF checks and zero HTTP redirects.</li>
+        <li>We never sell, rent, or use workspace messages or Linear issue data to train third-party AI models.</li>
+      </ul>
+
+      <h2>5. Billing &amp; Sub-Processors</h2>
+      <p>
+        When commercial managed subscriptions are enabled, payment processing, invoicing, and global VAT/sales tax
+        collection are handled by our Merchant of Record (such as Polar.sh) or direct B2B invoicing. AskBridge never
+        collects or stores raw credit card numbers.
+      </p>
+
+      <h2>6. Data Retention &amp; GDPR / CCPA Rights</h2>
+      <p>
+        Workspace administrators may export or delete ticket mappings at any time, or request full workspace erasure
+        for managed deployments by emailing <a href="mailto:nguyennhanqng123@gmail.com">nguyennhanqng123@gmail.com</a>
+        or submitting a request via
+        <a href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">VeriStack Studio Contact</a>.
+        Verified deletion requests are completed within 7 business days.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div>&copy; 2026 Nguyen Thanh Nhan / VeriStack Studio (NGrey9).</div>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./refund.html">Refund Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
