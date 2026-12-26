@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="AskBridge VeriStack Studio">
+  <defs>
+    <linearGradient id="abGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b1120"/>
+  <rect x="6" y="6" width="52" height="52" rx="11" fill="url(#abGrad)" fill-opacity="0.16" stroke="url(#abGrad)" stroke-width="2.5"/>
+  <path d="M18 39V25L32 18L46 25V39L32 46L18 39Z" fill="none" stroke="url(#abGrad)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M24 32.5L29.5 37.5L40 26.5" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

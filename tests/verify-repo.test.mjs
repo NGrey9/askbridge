@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
 
 const HTML_FILES = ['index.html', 'privacy.html', 'terms.html', 'refund.html'];
-const ALL_DOCS_FILES = [...HTML_FILES, 'styles.css', 'app.js'];
+const ALL_DOCS_FILES = [...HTML_FILES, 'styles.css', 'app.js', 'favicon.svg'];
 
 const VOID_TAGS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
@@ -107,14 +107,21 @@ test('OpenSSF governance, Slack manifest, CI workflow, and GitHub Pages docs exi
   assert.ok(readme.includes('nguyennhanqng123@gmail.com'));
 });
 
-test('docs/ HTML pages are balanced, zero-CDN, zero-innerHTML, zero inline handlers, and internally linked', () => {
+test('docs/ HTML pages are balanced, Strict CSP, zero-CDN, zero-innerHTML, zero inline handlers/style=, and internally linked', () => {
   const parsed = new Map();
   for (const file of HTML_FILES) {
     const html = fs.readFileSync(path.join(DOCS_DIR, file), 'utf8');
     parsed.set(file, inspectHtmlDocument(html, `docs/${file}`));
     assert.doesNotMatch(html, /\bon[a-z]+\s*=/i, `docs/${file}: inline event handler forbidden`);
+    assert.doesNotMatch(html, /\sstyle\s*=/i, `docs/${file}: inline style= attribute forbidden`);
     assert.doesNotMatch(html, /<script\b[^>]*\bsrc=["']https?:\/\//i, `docs/${file}: external script CDN forbidden`);
     assert.doesNotMatch(html, /<link\b[^>]*\bhref=["']https?:\/\//i, `docs/${file}: external CSS CDN forbidden`);
+    assert.match(html, /http-equiv="Content-Security-Policy"/i, `docs/${file}: Strict CSP meta required`);
+    assert.match(html, /default-src 'none'/, `docs/${file}: CSP default-src 'none' required`);
+    assert.match(html, /script-src 'self'/, `docs/${file}: CSP script-src 'self' required`);
+    assert.match(html, /style-src 'self'/, `docs/${file}: CSP style-src 'self' required`);
+    assert.match(html, /connect-src 'none'/, `docs/${file}: CSP connect-src 'none' required`);
+    assert.match(html, /rel="icon"[^>]+favicon\.svg/i, `docs/${file}: favicon.svg link required`);
   }
 
   for (const file of ALL_DOCS_FILES) {
@@ -122,6 +129,10 @@ test('docs/ HTML pages are balanced, zero-CDN, zero-innerHTML, zero inline handl
     assert.doesNotMatch(text, /\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\bdocument\.write\b|\beval\s*\(/i, `docs/${file}: unsafe DOM sink forbidden`);
     assert.doesNotMatch(text, /fonts\.googleapis\.com|unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com/i, `docs/${file}: external CDN forbidden`);
   }
+
+  const appJsText = fs.readFileSync(path.join(DOCS_DIR, 'app.js'), 'utf8');
+  assert.doesNotMatch(appJsText, /\sstyle\s*=/i, 'docs/app.js: inline style= disallowed');
+  assert.doesNotMatch(appJsText, /\bfetch\s*\(/i, 'docs/app.js: fetch() disallowed under connect-src none');
 
   for (const [file, info] of parsed.entries()) {
     for (const ref of info.refs) {
@@ -144,8 +155,72 @@ test('docs/ HTML pages are balanced, zero-CDN, zero-innerHTML, zero inline handl
   }
 
   const indexHtml = fs.readFileSync(path.join(DOCS_DIR, 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes('https://ngrey9.github.io/veristack-studio/'));
   assert.ok(indexHtml.includes('https://ngrey9.github.io/veristack-studio/#contact'));
+  assert.ok(indexHtml.includes('https://github.com/NGrey9/askbridge'));
   assert.ok(indexHtml.includes('mailto:nguyennhanqng123@gmail.com'));
+  assert.ok(indexHtml.includes('v1.1.0'));
+});
+
+test('docs/app.js v1.1.0 Triage Workbench executes all 3 presets, guards refunds, scrubs PII/keys & escapes XSS in HTML export', async () => {
+  const { pathToFileURL } = await import('node:url');
+  await import(pathToFileURL(path.join(DOCS_DIR, 'app.js')).href);
+  const wb = globalThis.__ASKBRIDGE_WORKBENCH__;
+  assert.ok(wb, 'Expected globalThis.__ASKBRIDGE_WORKBENCH__ to be exported');
+  assert.equal(wb.WORKBENCH_VERSION, '1.1.0');
+
+  const presets = wb.getPresets();
+
+  // Preset A: Billing Dispute & Chargeback Risk
+  const billing = wb.evaluateSupportTicket({
+    channel: presets['billing-dispute'].channel,
+    subject: presets['billing-dispute'].subject,
+    message: presets['billing-dispute'].message,
+    autoRefundCapUsd: presets['billing-dispute'].refundCapUsd,
+  });
+  assert.equal(billing.actionFlag, 'ESCALATE_HUMAN_FINANCE');
+  assert.equal(billing.autoRefundAllowed, false);
+  assert.equal(billing.firstResponseSlaMin, 15);
+  assert.equal(billing.linearTeam, 'FIN-OPS');
+
+  // Preset B: PII / API Key Ticket
+  const pii = wb.evaluateSupportTicket({
+    channel: presets['pii-secret'].channel,
+    subject: presets['pii-secret'].subject,
+    message: presets['pii-secret'].message,
+    autoRefundCapUsd: presets['pii-secret'].refundCapUsd,
+  });
+  assert.equal(pii.zeroLeakBadge, 'ZERO-LEAK PASS');
+  assert.equal(pii.zeroLeakVerified, true);
+  assert.ok(pii.totalRedactions >= 6);
+  const safeJson = JSON.stringify(pii.safeLlmPayload);
+  assert.equal(safeJson.includes('ops.lead@globex-saas.example'), false);
+  assert.equal(safeJson.includes('DE89 3704'), false);
+  assert.equal(safeJson.includes('4242 4242'), false);
+  assert.equal(safeJson.includes('raw_debug_token_7741'), false);
+
+  // Preset C: Standard Tier-1 Docs Question
+  const tier1 = wb.evaluateSupportTicket({
+    channel: presets['tier1-docs'].channel,
+    subject: presets['tier1-docs'].subject,
+    message: presets['tier1-docs'].message,
+    autoRefundCapUsd: presets['tier1-docs'].refundCapUsd,
+  });
+  assert.equal(tier1.actionFlag, 'AUTO_RESOLVE_WITH_CITATIONS');
+  assert.ok(tier1.kbMatches.length >= 2);
+  assert.ok(tier1.estimatedMinutesSaved >= 10);
+
+  // XSS escaping in Printable HTML report
+  const xssPayload = '<img src=x ' + 'onerror' + '=window.__xss=1>';
+  const xssRes = wb.evaluateSupportTicket({
+    channel: 'Web Intake Form',
+    subject: 'Bug ' + xssPayload,
+    message: 'Payload ' + xssPayload,
+    autoRefundCapUsd: 250,
+  });
+  const htmlReport = wb.buildAuditReportHtml(xssRes);
+  assert.equal(htmlReport.includes('<img src=x'), false, 'Raw XSS tag must never appear unescaped in HTML report');
+  assert.ok(htmlReport.includes('&lt;img src=x'), 'Escaped XSS tag must appear literally in HTML report');
 });
 
 test('Public repo hygiene: zero local paths, placeholders, unowned domains, or fake Polar URLs', () => {
